@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>All Scheduled Meetings</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f5f9;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 90%;
+            margin: auto;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+            background-color: #007bff;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        a:hover {
+            background-color: #0056b3;
+        }
+
+        .container {
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<h2>📋 All Scheduled Meetings</h2>
+
+<table>
+    <thead>
+    <tr>
+        <th>Meeting ID</th>
+        <th>Date</th>
+        <th>Start Time</th>
+        <th>End Time</th>
+        <th>Topic</th>
+        <th>Classroom</th>
+        <th>Scheduled For</th>
+        <th>Actions</th> <!-- New header for Delete button -->
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="meeting : ${meetings}">
+        <td th:text="${meeting.id}"></td>
+        <td th:text="${meeting.date}"></td>
+        <td th:text="${meeting.startTime}"></td>
+        <td th:text="${meeting.endTime}"></td>
+        <td th:text="${meeting.topic}"></td>
+        <td th:text="${meeting.classroom.roomNumber}"></td>
+        <td>
+          <span th:each="t, tStat : ${meeting.facultyList}" 
+           th:text="${t.name}" 
+           th:append="${!tStat.last} ? ', ' : ''"
+           th:remove="tag"></span>
+        </td>
+                <td>
+                    <button type="button" th:onclick="'deleteMeeting(' + ${meeting.id} + ')'">Delete</button>
+                </td>
+    </tr>
+    </tbody>
+</table>
+
+<div class="container">
+    <a th:href="@{/meetings/schedule}">➕ Schedule New Meeting</a>
+</div>
+
+<script>
+function deleteMeeting(meetingId) {
+    if (!confirm('Are you sure you want to delete this meeting?')) return;
+
+    fetch(`/meetings/${meetingId}`, {
+        method: 'DELETE'
+    })
+    .then(response => {
+        if (response.ok) {
+            alert('Meeting deleted successfully.');
+            location.reload(); // Refresh to show updated list
+        } else {
+            response.text().then(text => alert('Error: ' + text));
+        }
+    })
+    .catch(error => alert('Error: ' + error));
+}
+</script>
+
+</body>
+</html>

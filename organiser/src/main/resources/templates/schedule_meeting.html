@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Schedule Meeting</title>
+    <style>
+        body, html {
+            height: 100%;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #74ABE2, #5563DE);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            width: 450px;
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        button {
+            background-color: #5563DE;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            width: 100%;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: #4250b5;
+        }
+
+        .message {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 8px;
+            color: white;
+        }
+
+        .error { background-color: #e74c3c; }
+        .success { background-color: #27ae60; }
+
+        label { text-align: left; display: block; margin-top: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Schedule Meeting</h1>
+
+    <!-- Show success/error messages -->
+    <div th:if="${error}" class="message error" th:text="${error}"></div>
+    <div th:if="${success}" class="message success" th:text="${success}"></div>
+
+    <!-- Step 1: Meeting input form -->
+    <form th:action="@{/meetings/checkAvailability}" th:object="${meeting}" method="post">
+        <label>Meeting Topic:</label>
+        <input type="text" th:field="*{topic}" placeholder="Enter topic" required>
+
+        <label>Date:</label>
+        <input type="date" th:field="*{date}" required>
+
+        <label>Start Time:</label>
+        <input type="time" th:field="*{startTime}" required>
+
+        <label>End Time:</label>
+        <input type="time" th:field="*{endTime}" required>
+
+        <button type="submit">Check Availability</button>
+    </form>
+
+    <!-- Step 2: Show available classrooms and teachers if available -->
+    <form th:if="${availableTeachers != null and availableClassrooms != null}" 
+      th:action="@{/meetings/save}" th:object="${meeting}" method="post">
+
+    <label>Select Classroom:</label>
+    <select th:field="*{classroomId}" required>
+        <option value="" disabled th:selected="${meeting.classroomId == null}">
+            Select Classroom
+        </option>
+        <option th:each="c : ${availableClassrooms}" 
+                th:value="${c.id}" 
+                th:text="'Room ' + ${c.roomNumber} + ' (Capacity: ' + ${c.capacity} + ')'">
+        </option>
+    </select>
+
+    <label>
+      <input type="checkbox" id="selectAllTeachers" />
+      Select All Teachers
+    </label>
+
+    <label>Select Teachers:</label>
+    <select id="teacherSelect" multiple size="6" th:field="*{facultyListIds}" required>
+        <option th:each="teacher : ${availableTeachers}"
+                th:value="${teacher.id}"
+                th:text="${teacher.name}">
+        </option>
+    </select>
+
+    <!-- Hidden inputs to preserve earlier data -->
+    <input type="hidden" th:field="*{topic}" />
+    <input type="hidden" th:field="*{date}" />
+    <input type="hidden" th:field="*{startTime}" />
+    <input type="hidden" th:field="*{endTime}" />
+
+    <button type="submit">Schedule Meeting</button>
+</form>
+<script th:inline="javascript">
+document.addEventListener('DOMContentLoaded', function () {
+    const selectAll = document.getElementById('selectAllTeachers');
+    const teacherSelect = document.getElementById('teacherSelect');
+    if (selectAll && teacherSelect) {
+        selectAll.addEventListener('change', function () {
+            for (let opt of teacherSelect.options) {
+                opt.selected = this.checked;
+            }
+        });
+    }
+});
+</script>
+
+
+    
+</div>
+</body>
+</html>

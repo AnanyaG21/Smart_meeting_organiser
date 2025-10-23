@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Meeting Organiser - Menu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .menu-container {
+            max-width: 600px;
+            margin: 100px auto;
+            text-align: center;
+            background-color: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .menu-container h2 {
+            color: #007bff;
+            margin-bottom: 25px;
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .menu-buttons a {
+            display: block;
+            background-color: #007bff;
+            color: white;
+            padding: 15px;
+            font-size: 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: background 0.3s ease;
+        }
+
+        .menu-buttons a:hover {
+            background-color: #0056b3;
+        }
+
+        footer {
+            margin-top: 50px;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+<div class="menu-container">
+    <h2>Smart Meeting Organiser</h2>
+    <p>Welcome! Choose an option below:</p>
+
+    <div class="menu-buttons">
+        <a th:href="@{/meetings/schedule}">📅 Schedule a Meeting</a>
+        <a th:href="@{/meetings/all}">📋 View All Scheduled Meetings</a>
+    </div>
+</div>
+
+<footer>
+    <p>Developed by Team Smart Meeting Organiser</p>
+</footer>
+</body>
+</html>
