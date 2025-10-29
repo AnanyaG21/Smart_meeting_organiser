@@ -96,11 +96,29 @@ public List<Classroom> findAvailableClassrooms(LocalDate date, LocalTime start, 
 }
 
 
+// NEW METHOD: Daily Teacher Availability Dashboard
+public Map<String, List<Teacher>> getDailyTeacherAvailability(LocalDate date) {
+    String day = date.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH);
 
+    LocalTime start = LocalTime.of(8, 30);
+    LocalTime end = LocalTime.of(16, 30);
 
-    /**
-     * ✅ Schedule the meeting safely.
-     */
+    List<Teacher> allTeachers = teacherRepository.findAll();
+    Map<String, List<Teacher>> dashboard = new LinkedHashMap<>();
+
+    for (LocalTime time = start; time.isBefore(end); time = time.plusHours(1)) {
+        LocalTime next = time.plusHours(1);
+        List<Long> busyTeacherIds = teacherTimetableRepository.findBusyTeachers(day, time, next);
+        List<Teacher> available = allTeachers.stream()
+                .filter(t -> !busyTeacherIds.contains(t.getId()))
+                .collect(Collectors.toList());
+        String slotLabel = time + " - " + next;
+        dashboard.put(slotLabel, available);
+    }
+
+    return dashboard;
+}
+
    public String scheduleMeeting(Meeting meeting) {
     // Validate timing
     if (!isValidMeetingTime(meeting.getStartTime(), meeting.getEndTime())) {
@@ -163,7 +181,9 @@ public void deleteMeeting(Long meetingId) {
     if (!meetingRepository.existsById(meetingId)) {
         throw new RuntimeException("Meeting not found with id: " + meetingId);
     }
+     
     meetingRepository.deleteById(meetingId);
+
 }
 
 }

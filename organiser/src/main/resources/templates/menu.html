@@ -55,8 +55,11 @@
     <p>Welcome! Choose an option below:</p>
 
     <div class="menu-buttons">
-        <a th:href="@{/meetings/schedule}">📅 Schedule a Meeting</a>
-        <a th:href="@{/meetings/all}">📋 View All Scheduled Meetings</a>
+        <!-- Show schedule option only if user is HOD -->
+        <a th:if="${role == 'HOD'}" th:href="@{/meetings/schedule}">📅 Schedule a Meeting</a>
+        
+        <!-- View meetings option available for both HOD and Faculty -->
+        <a th:if="${role == 'HOD' or role == 'FACULTY'}" th:href="@{/meetings/all}">📋 View All Scheduled Meetings</a>
     </div>
 </div>
 

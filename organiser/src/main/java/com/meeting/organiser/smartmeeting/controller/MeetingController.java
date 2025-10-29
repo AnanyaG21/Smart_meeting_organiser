@@ -5,8 +5,8 @@ import com.meeting.organiser.smartmeeting.repository.*;
 import com.meeting.organiser.smartmeeting.service.EmailService;
 import com.meeting.organiser.smartmeeting.service.SchedulerService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/meetings")
@@ -48,7 +49,25 @@ public String showMeetingForm(Model model) {
     model.addAttribute("teachers", teacherRepository.findAll());
     model.addAttribute("classrooms", classroomRepository.findAll());
     return "schedule_meeting";
+} 
+// =======================
+//  Teacher Availability Dashboard
+// =======================
+@GetMapping("/teacher-dashboard")
+public String showTeacherDashboard(
+        @RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+        Model model) {
+
+    // Call the service method to get time-wise available teachers
+     Map<String, List<Teacher>> dashboard = schedulerService.getDailyTeacherAvailability(date);
+
+    // Pass to the view
+    model.addAttribute("dashboard", dashboard);
+    model.addAttribute("selectedDate", date);
+
+    return "teacher_dashboard"; // Name of Thymeleaf/JSP page
 }
+
 
 
     // Step 2: Check availability based on date and time
@@ -180,14 +199,32 @@ private void sendNotificationEmails(Meeting meeting) {
 
         return "meeting_list";
     }
-    @DeleteMapping("/{id}")
+   @DeleteMapping("/{id}")
 public ResponseEntity<String> deleteMeeting(@PathVariable Long id) {
     try {
+        Meeting meeting = meetingRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Meeting not found"));
+        // ✅ Force-load faculty list before deleting (prevents lazy-load issue)
+        meeting.getFacultyList().size(); 
+
+        // ✅ 1. Delete the meeting first
         schedulerService.deleteMeeting(id);
+
+        // ✅ 2. Send email notification safely (no rollback or retry)
+        try {
+            emailService.sendMeetingNotification(meeting, "deleted");
+        } catch (Exception e) {
+            System.err.println("Email sending failed for meeting ID " + id + ": " + e.getMessage());
+        }
+
         return ResponseEntity.ok("Meeting deleted successfully.");
     } catch (RuntimeException e) {
         return ResponseEntity.status(404).body(e.getMessage());
+    } catch (Exception e) {
+        // Generic fallback
+        return ResponseEntity.status(500).body("Error deleting meeting: " + e.getMessage());
     }
 }
+
 
 }

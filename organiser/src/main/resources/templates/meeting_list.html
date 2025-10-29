@@ -63,7 +63,10 @@
             margin-top: 20px;
         }
     </style>
-</head>
+    <title>All Meetings</title>
+    <meta name="_csrf" th:content="${_csrf.token}" />
+    <meta name="_csrf_header" th:content="${_csrf.headerName}" />
+</head>  
 <body>
 <h2>📋 All Scheduled Meetings</h2>
 
@@ -109,8 +112,14 @@
 function deleteMeeting(meetingId) {
     if (!confirm('Are you sure you want to delete this meeting?')) return;
 
+    const token = document.querySelector('meta[name="_csrf"]').getAttribute('content');
+    const header = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
+
+
     fetch(`/meetings/${meetingId}`, {
-        method: 'DELETE'
+        method: 'DELETE',
+        headers: {
+            [header]: token        }
     })
     .then(response => {
         if (response.ok) {
